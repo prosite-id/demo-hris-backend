@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 )
 
 func healthHandler(w http.ResponseWriter, _ *http.Request) {
@@ -19,10 +20,19 @@ func routes() http.Handler {
 	return mux
 }
 
+// newServer builds the HTTP server for the given port, with a header timeout against slow clients.
+func newServer(port string) *http.Server {
+	return &http.Server{
+		Addr:              ":" + port,
+		Handler:           routes(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
-	log.Fatal(http.ListenAndServe(":"+port, routes()))
+	log.Fatal(newServer(port).ListenAndServe())
 }
