@@ -15,6 +15,7 @@ func healthHandler(w http.ResponseWriter, _ *http.Request) {
 func routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", healthHandler)
+	mux.HandleFunc("/api/health", healthHandler)
 	return mux
 }
 
